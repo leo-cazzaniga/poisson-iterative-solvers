@@ -48,7 +48,7 @@ To reproduce all included numerical experiments without interactive input, run t
 python -c "import matplotlib; matplotlib.use('Agg'); import experiments"
 ```
 
-The figures are saved as SVG files in the current directory. Numerical measurements and regression results are printed to the terminal.
+The figures are saved as SVG and PNG files in the current directory. Measurements and results are printed to the terminal.
 
 To display the figures interactively, run:
 
