@@ -176,3 +176,31 @@ def setup_AS_preconditioner(A, N, p, ell):
         return z
 
     return M_inv
+
+def CG_diagnostic(A, f, tol=1e-10, max_iter=10000):
+    u = np.zeros_like(f)
+    r = f.copy()
+    p = r.copy()
+
+    f_norm = np.linalg.norm(f)
+    residuals = [np.linalg.norm(r) / f_norm]
+    alphas, alphas_2 = [], []
+
+    for k in range(max_iter):
+        v = A @ p
+        rr = r @ r
+        alpha = rr / (p @ v)
+        alpha_2 = (r @ v) / (v @ v)
+        alphas.append(alpha)
+        alphas_2.append(alpha_2)
+        u = u + alpha * p
+        r = r - alpha * v
+        residuals.append(np.linalg.norm(r) / f_norm)
+
+        if residuals[-1] <= tol:
+            break
+
+        beta = (r @ r) / rr
+        p = r + beta * p
+
+    return tuple(map(np.asarray, (residuals, alphas, alphas_2)))
