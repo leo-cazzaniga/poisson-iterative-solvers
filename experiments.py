@@ -90,8 +90,6 @@ plt.savefig("Figure2.svg", format='svg', bbox_inches="tight")
 plt.savefig("Figure2.png", format='png', bbox_inches="tight")
 plt.show()
 
-N_values = [8, 16, 32, 64]
-
 for N in N_values:
     A, f = assemble_system(N)
     u, residuals = solve_SSOR(A, f, omega=1.5)
