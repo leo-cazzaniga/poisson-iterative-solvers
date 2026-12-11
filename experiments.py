@@ -528,6 +528,24 @@ with threadpool_limits(limits=1):
         Ts, Ti = np.median(T_setup), np.median(T_iter)                   # values for Table 4
         print(f"{name} & {K} & {Ts:.3f} & {Ti:.3f} & {1000 * Ti / K:.2f} & {Ts + Ti:.3f} \\\\")
 
+
+
+N = 64
+A, f = assemble_system(N)
+
+with threadpool_limits(limits=1):
+    residuals, alphas, alphas_2 = CG_diagnostic(A, f)
+
+difference = alphas - 2 * alphas_2
+
+observed = np.diff(residuals) > 0
+predicted = difference > 0
+
+print(f"CG iterations:       {len(alphas)}")
+print(f"Observed increases:  {np.sum(observed)}")
+print(f"Predicted increases: {np.sum(predicted)}")
+print(f"Agreement:           {np.mean(observed == predicted):.2%}")
+
 fig, ax = plt.subplots(2, 1, figsize=(7, 4), sharex=True)
 k = np.arange(len(residuals))
 k_alpha = np.arange(len(alphas))
