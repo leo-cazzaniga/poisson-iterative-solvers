@@ -33,6 +33,13 @@ Install the required Python packages by running:
 python -m pip install -r requirements.txt
 ```
 
+The `scikit-sparse` package requires SuiteSparse. If installation through pip fails, a Conda environment can alternatively be created using conda-forge:
+
+```bash
+conda create -n wi4201 -c conda-forge python=3.12 numpy scipy matplotlib cycler threadpoolctl "scikit-sparse>=0.5.0"
+conda activate wi4201
+```
+
 ## Running the experiments
 
 To reproduce all included numerical experiments without interactive input, run the following command from the repository directory:
