@@ -15,6 +15,7 @@ from solvers import (
     setup_SSOR_preconditioner,
     solve_CG,
     setup_AS_preconditioner,
+    CG_diagnostic,
 )
 
 colors = ["#003049", "#669BBC", "#C1121F","#588157", "#BC6C25", "#5A189A"]
@@ -65,7 +66,8 @@ plt.ylabel(r'$\|u^h-u_{\mathrm{ex}}^h\|_\infty$')
 plt.grid(True, which='both', linestyle=':', alpha=0.5)
 plt.legend()
 plt.tight_layout()
-plt.savefig('DiscretizationError.svg',format='svg', bbox_inches='tight')
+plt.savefig('Figure1.svg',format='svg', bbox_inches='tight')
+plt.savefig('Figure1.png',format='png', bbox_inches='tight')
 plt.show()
 
 N_values = [8, 16, 32, 64]
@@ -84,7 +86,8 @@ plt.ylabel(r"Relative residual $\|r^k\|_2\;/\;\|f^h\|_2$")
 plt.grid(True, which="both", linestyle=":", alpha=0.5)
 plt.legend()
 plt.tight_layout()
-plt.savefig("SSOR_convergence.svg", format='svg', bbox_inches="tight")
+plt.savefig("Figure2.svg", format='svg', bbox_inches="tight")
+plt.savefig("Figure2.png", format='png', bbox_inches="tight")
 plt.show()
 
 N_values = [8, 16, 32, 64]
@@ -196,7 +199,8 @@ for a in ax:
 ax[0].set_ylabel(r'CPU time per iteration $T_{\mathrm{CPU}}/K$ [ms]')
 fig.suptitle(r'Computational cost per SSOR iteration ($\omega=1.5$)')
 plt.tight_layout()
-plt.savefig('SSOR_comparison.svg', format='svg', bbox_inches='tight')
+plt.savefig('Figure3.svg', format='svg', bbox_inches='tight')
+plt.savefig('Figure3.png', format='png', bbox_inches='tight')
 plt.show()
 
 N_values=[8, 16, 24, 32, 48, 56, 64, 72, 80, 88, 92, 96, 100, 104, 108, 112, 116, 120, 124, 128]
@@ -247,7 +251,8 @@ for ax in axes:
     ax.grid(True, which="both", linestyle=":", alpha=0.5)
     ax.legend()
 plt.tight_layout()
-plt.savefig("CG_convergence.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure4.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure4.png", format="png", bbox_inches="tight")
 plt.show()
 
 colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
@@ -323,7 +328,8 @@ for a in ax:
     a.legend(frameon=False, fontsize=9, loc="upper left")
 ax[0].set_ylabel(r"$T_{\mathrm{CPU}}/K$ [ms]")
 plt.tight_layout()
-plt.savefig("iteration_cost_decomposition.svg",format="svg", bbox_inches="tight")
+plt.savefig("Figure5.svg",format="svg", bbox_inches="tight")
+plt.savefig("Figure5.png",format="png", bbox_inches="tight")
 plt.show()
 
 colors = plt.rcParams["axes.prop_cycle"].by_key()["color"]
@@ -397,7 +403,8 @@ ax[1].grid(True, which="minor", linestyle=":", alpha=0.15)
 ax[1].legend(handles=data_handles_right + fit_handles_right,fontsize=9, frameon=False, ncol=2,
     loc="lower right")
 plt.tight_layout()
-plt.savefig("iterations_runtime_scaling.svg",format="svg", bbox_inches="tight")
+plt.savefig("Figure6.svg",format="svg", bbox_inches="tight")
+plt.savefig("Figure6.png",format="png", bbox_inches="tight")
 plt.show()
 
 n_min = 7000
@@ -452,7 +459,8 @@ handles, labels = axes[0].get_legend_handles_labels()
 fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=6, fontsize=12,
     frameon=False, columnspacing=1.5, handlelength=2)
 plt.tight_layout(rect=[0, 0.12, 1, 1])
-plt.savefig("AS_verification.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure7.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure7.png", format="png", bbox_inches="tight")
 plt.show()
 
 repeats = 5
@@ -498,7 +506,8 @@ for ax in axes:
     ax.grid(True, linestyle=":", alpha=0.5)
     ax.legend(fontsize=8, frameon=False)
 plt.tight_layout()
-plt.savefig("AS_overlap_study.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure8.svg", format="svg", bbox_inches="tight")
+plt.savefig("Figure8.png", format="png", bbox_inches="tight")
 plt.show()
 
 methods = {
@@ -520,3 +529,31 @@ with threadpool_limits(limits=1):
         K = len(res) - 1
         Ts, Ti = np.median(T_setup), np.median(T_iter)                   # values for Table 4
         print(f"{name} & {K} & {Ts:.3f} & {Ti:.3f} & {1000 * Ti / K:.2f} & {Ts + Ti:.3f} \\\\")
+
+fig, ax = plt.subplots(2, 1, figsize=(7, 4), sharex=True)
+k = np.arange(len(residuals))
+k_alpha = np.arange(len(alphas))
+increase_indices = np.where(observed)[0] + 1
+ax[0].semilogy(k, residuals, linewidth=1)
+ax[0].scatter(
+    increase_indices,
+    residuals[increase_indices],
+    color="#C1121F",
+    s=10,
+    zorder=3,
+    label="Residual increase"
+)
+ax[0].set_ylabel(r"$\|r^k\|_2/\|f^h\|_2$")
+ax[0].legend()
+ax[0].grid(True, linestyle=":", alpha=0.5)
+ax[1].plot(k_alpha, difference, linewidth=1)
+ax[1].axhline(0, color="black", linestyle="--", linewidth=1)
+ax[1].set_xlabel("Iteration number")
+ax[1].set_ylabel(r"$\alpha_k-2\alpha_k^{(2)}$")
+ax[1].grid(True, linestyle=":", alpha=0.5)
+ax[1].ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
+plt.tight_layout()
+plt.savefig("FigureB1.svg", format="svg", bbox_inches="tight")
+plt.savefig("FigureB1.png", format="png", bbox_inches="tight")
+plt.show()
+
